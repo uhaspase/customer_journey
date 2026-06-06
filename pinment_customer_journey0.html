@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>고객 여정 맵 — Pinment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #162436;
+    --navy-light: #1E3048;
+    --blue: #4A7FA5;
+    --blue-light: #5C9BC4;
+    --blue-pale: #E8F1F8;
+    --text-dark: #0D1B2A;
+    --text-mid: #2E4A6B;
+    --text-sub: #5C7A96;
+    --white: #FFFFFF;
+    --white-80: rgba(255,255,255,0.8);
+    --white-15: rgba(255,255,255,0.15);
+    --white-08: rgba(255,255,255,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    letter-spacing: -0.8px;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    padding: 48px 40px 36px;
+    border-bottom: 1px solid var(--white-15);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(74,127,165,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-logo {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    letter-spacing: -0.8px;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0.9;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -1.2px;
+    color: var(--white);
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .header h1 strong { font-weight: 500; color: var(--blue-light); }
+  .header p {
+    font-size: 13px;
+    color: var(--white-80);
+    letter-spacing: -0.4px;
+    opacity: 0.7;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    padding: 20px 40px;
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--white-15);
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--white-80); letter-spacing: -0.3px;
+  }
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main { padding: 32px 40px 60px; }
+
+  /* ── STAGE BLOCK ── */
+  .stage {
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.45s ease forwards;
+  }
+  .stage:nth-child(1) { animation-delay: 0.05s; }
+  .stage:nth-child(2) { animation-delay: 0.12s; }
+  .stage:nth-child(3) { animation-delay: 0.19s; }
+  .stage:nth-child(4) { animation-delay: 0.26s; }
+  .stage:nth-child(5) { animation-delay: 0.33s; }
+  .stage:nth-child(6) { animation-delay: 0.40s; }
+  .stage:nth-child(7) { animation-delay: 0.47s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stage-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px;
+    background: var(--navy-light);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .stage-header:hover { background: rgba(74,127,165,0.15); }
+
+  .stage-num {
+    font-size: 10px; font-weight: 500;
+    color: var(--blue-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.9;
+    min-width: 52px;
+  }
+  .stage-title {
+    font-size: 15px; font-weight: 400;
+    color: var(--white);
+    letter-spacing: -0.6px;
+    flex: 1;
+  }
+  .stage-count {
+    font-size: 11px; color: var(--blue-light);
+    background: rgba(74,127,165,0.18);
+    padding: 3px 10px; border-radius: 20px;
+    letter-spacing: -0.3px;
+  }
+  .stage-chevron {
+    font-size: 12px; color: var(--blue);
+    transition: transform 0.3s;
+    margin-left: 4px;
+  }
+  .stage.open .stage-chevron { transform: rotate(180deg); }
+
+  /* ── STAGE BODY ── */
+  .stage-body {
+    display: none;
+    background: rgba(13,27,42,0.6);
+    border: 1px solid var(--white-15);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 20px;
+  }
+  .stage.open .stage-body { display: block; }
+
+  /* ── CHANNEL GRID ── */
+  .channel-section { margin-bottom: 20px; }
+  .channel-section:last-child { margin-bottom: 0; }
+
+  .section-label {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue-light);
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+  }
+
+  /* Type A — Dark Navy card */
+  .card-a {
+    background: var(--navy-light);
+    border: 1px solid rgba(74,127,165,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card-a:hover { border-color: var(--blue); transform: translateY(-2px); }
+
+  /* Type B — Light card */
+  .card-b {
+    background: var(--blue-pale);
+    border: 1px solid rgba(46,74,107,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card-b:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .card-b .card-title { color: var(--text-dark) !important; }
+  .card-b .card-sub { color: var(--text-mid) !important; }
+  .card-b .card-tags .tag { background: rgba(46,74,107,0.12) !important; color: var(--text-mid) !important; }
+
+  /* Type C — Gradient (for special/warning cards) */
+  .card-c {
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3352 50%, rgba(74,127,165,0.4) 100%);
+    border: 1px solid rgba(74,127,165,0.5);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: transform 0.2s;
+  }
+  .card-c:hover { transform: translateY(-2px); }
+
+  /* Card coral (이탈/부정) */
+  .card-warn {
+    background: rgba(180,60,60,0.12);
+    border: 1px solid rgba(220,80,80,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card-warn:hover { border-color: rgba(220,80,80,0.6); transform: translateY(-2px); }
+  .card-warn .card-title { color: #F08080 !important; }
+  .card-warn .card-sub { color: rgba(240,128,128,0.7) !important; }
+
+  /* Card green (긍정/만족) */
+  .card-pos {
+    background: rgba(40,120,80,0.12);
+    border: 1px solid rgba(60,160,100,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card-pos:hover { border-color: rgba(60,160,100,0.6); transform: translateY(-2px); }
+  .card-pos .card-title { color: #7FCC9A !important; }
+  .card-pos .card-sub { color: rgba(127,204,154,0.7) !important; }
+
+  .card-icon {
+    font-size: 10px; letter-spacing: 0; margin-bottom: 6px;
+    opacity: 0.6;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 400;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .card-sub {
+    font-size: 11px; color: var(--text-sub);
+    letter-spacing: -0.3px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.5);
+  }
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    margin-top: 8px;
+  }
+  .tag {
+    font-size: 9px; letter-spacing: 0;
+    background: rgba(74,127,165,0.18);
+    color: var(--blue-light);
+    padding: 2px 7px; border-radius: 20px;
+  }
+  .tag.warn { background: rgba(220,80,80,0.15); color: #F08080; }
+  .tag.pos  { background: rgba(60,160,100,0.15); color: #7FCC9A; }
+
+  /* ── FLOW ARROW ── */
+  .flow-arrow {
+    display: flex; align-items: center; justify-content: center;
+    height: 28px; color: var(--blue); opacity: 0.5;
+    font-size: 18px; margin: 0;
+  }
+
+  /* ── CTA FOOTER — Type C ── */
+  .cta-section {
+    margin-top: 36px;
+    background: linear-gradient(135deg, var(--navy) 0%, #163050 40%, rgba(74,127,165,0.35) 100%);
+    border: 1px solid rgba(74,127,165,0.4);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .cta-text { font-size: 13px; color: var(--white-80); letter-spacing: -0.4px; line-height: 1.7; }
+  .cta-text strong { color: var(--white); font-weight: 400; }
+  .cta-loop {
+    font-size: 11px; color: var(--blue-light);
+    background: rgba(74,127,165,0.18);
+    border: 1px solid rgba(74,127,165,0.3);
+    padding: 8px 18px; border-radius: 20px;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+
+  /* ── SCROLL BAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+  /* ── OPEN ALL BUTTON ── */
+  .toolbar {
+    padding: 16px 40px;
+    display: flex; gap: 10px; align-items: center;
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--white-15);
+  }
+  .btn {
+    font-family: 'Inter','Noto Sans KR',sans-serif;
+    font-weight: 300; letter-spacing: -0.5px;
+    font-size: 12px;
+    background: var(--white-08);
+    border: 1px solid var(--white-15);
+    color: var(--white-80);
+    padding: 7px 16px; border-radius: 20px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .btn:hover { background: rgba(74,127,165,0.25); border-color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">Pinment · F&B Marketing Intelligence</div>
+  <h1>식당 · 카페 <strong>고객 여정 전체 맵</strong></h1>
+  <p>인지부터 단골화까지 — 모든 경우의 수 · 채널별 행동 패턴 분석</p>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4A7FA5"></div>주요 채널·행동</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#E8F1F8"></div>정보 확인 항목</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7FCC9A"></div>긍정 분기 (만족·전환)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#F08080"></div>이탈·부정 분기</div>
+  <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#0D1B2A,#4A7FA5)"></div>핵심 전환 포인트</div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="btn" onclick="toggleAll(true)">전체 펼치기</button>
+  <button class="btn" onclick="toggleAll(false)">전체 접기</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── STAGE 1: 인지 ── -->
+  <div class="stage" id="s1">
+    <div class="stage-header" onclick="toggle('s1')">
+      <span class="stage-num">Step 01</span>
+      <span class="stage-title">인지 — 어떻게 처음 알게 되는가</span>
+      <span class="stage-count">5개 루트</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+      <div class="channel-section">
+        <div class="section-label">오프라인 경로</div>
+        <div class="card-grid">
+          <div class="card-a">
+            <div class="card-title">간판·외관 발견</div>
+            <div class="card-sub">길을 걷다 직접 눈에 띔</div>
+            <div class="card-tags"><span class="tag">즉흥성 높음</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">전단·쿠폰 배포</div>
+            <div class="card-sub">오프라인 판촉물 수령</div>
+            <div class="card-tags"><span class="tag">할인 동기</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">입간판·현수막</div>
+            <div class="card-sub">상권 내 시각 노출</div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">온라인 광고 경로</div>
+        <div class="card-grid">
+          <div class="card-a">
+            <div class="card-title">네이버 검색광고</div>
+            <div class="card-sub">키워드 검색 중 상단 노출</div>
+            <div class="card-tags"><span class="tag">의도형</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">네이버 플레이스 광고</div>
+            <div class="card-sub">지역 검색 상단 노출</div>
+            <div class="card-tags"><span class="tag">플레이스 최적화</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">인스타그램 피드광고</div>
+            <div class="card-sub">스크롤 중 이미지 노출</div>
+            <div class="card-tags"><span class="tag">비의도형</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">틱톡·릴스 광고</div>
+            <div class="card-sub">숏폼 영상 중 노출</div>
+            <div class="card-tags"><span class="tag">10~20대</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">구글 배너·유튜브</div>
+            <div class="card-sub">디스플레이·영상 광고</div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">카카오 디스플레이</div>
+            <div class="card-sub">카카오톡 채널 광고</div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">콘텐츠·미디어 경로</div>
+        <div class="card-grid">
+          <div class="card-b">
+            <div class="card-title">맛집 유튜버·인플루언서</div>
+            <div class="card-sub">팔로잉 계정의 리뷰 영상</div>
+            <div class="card-tags"><span class="tag">신뢰도 높음</span></div>
+          </div>
+          <div class="card-b">
+            <div class="card-title">TV·방송 노출</div>
+            <div class="card-sub">예능·다큐·뉴스</div>
+            <div class="card-tags"><span class="tag">대량 인지</span><span class="tag">흑백요리사 효과</span></div>
+          </div>
+          <div class="card-b">
+            <div class="card-title">네이버 블로그 포스팅</div>
+            <div class="card-sub">검색 결과 노출 블로그</div>
+          </div>
+          <div class="card-b">
+            <div class="card-title">온라인 커뮤니티·맘카페</div>
+            <div class="card-sub">지역 커뮤니티 추천글</div>
+          </div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">구전 경로</div>
+        <div class="card-grid">
+          <div class="card-a">
+            <div class="card-title">지인 직접 추천</div>
+            <div class="card-sub">대화·카톡으로 전달</div>
+            <div class="card-tags"><span class="tag">전환율 최상</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">SNS 태그·공유</div>
+            <div class="card-sub">지인 인스타 게시물 발견</div>
+            <div class="card-tags"><span class="tag">소셜 증거</span></div>
+          </div>
+          <div class="card-a">
+            <div class="card-title">카카오톡 링크 공유</div>
+            <div class="card-sub">단체채팅방·1:1 공유</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow">↓</div>
+
+  <!-- ── STAGE 2: 탐색 ── -->
+  <div class="stage" id="s2">
+    <div class="stage-header" onclick="toggle('s2')">
+      <span class="stage-num">Step 02</span>
+      <span class="stage-title">탐색 — 채널별 행동 패턴이 완전히 다르다</span>
+      <span class="stage-count">7개 채널 × 고유 패턴</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+
+      <div class="channel-section">
+        <div class="section-label">네이버 플레이스 유입 패턴</div>
+        <div class="card-grid">
+          <div class="card-b"><div class="card-title">별점·리뷰 수 먼저 확인</div><div class="card-sub">4.0 이하 즉시 이탈률 높음</div></div>
+          <div class="card-b"><div class="card-title">사진 탭 → 음식 비주얼</div><div class="card-sub">메뉴 사진 없으면 신뢰도↓</div></div>
+          <div class="card-b"><div class="card-title">최근 리뷰 날짜 확인</div><div class="card-sub">6개월 이상 공백 → 불신</div></div>
+          <div class="card-b"><div class="card-title">영업시간·휴무일 체크</div><div class="card-sub">정보 오류 = 방문 실패</div></div>
+          <div class="card-b"><div class="card-title">메뉴·가격 확인</div><div class="card-sub">가격 미기재 시 이탈</div></div>
+          <div class="card-b"><div class="card-title">지도·교통·주차 확인</div><div class="card-sub">주차 불가 = 차량 고객 이탈</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">인스타그램 유입 패턴</div>
+        <div class="card-grid">
+          <div class="card-b"><div class="card-title">사진·분위기 우선 판단</div><div class="card-sub">첫 3장으로 방문 여부 결정</div><div class="card-tags"><span class="tag">감성 중심</span></div></div>
+          <div class="card-b"><div class="card-title">계정 팔로우 후 관찰</div><div class="card-sub">스토리 반복 노출 → 방문</div><div class="card-tags"><span class="tag">장기 전환</span></div></div>
+          <div class="card-b"><div class="card-title">위치 태그 클릭</div><div class="card-sub">다른 사람의 방문 사진 확인</div></div>
+          <div class="card-b"><div class="card-title">해시태그 탐색</div><div class="card-sub">#강남카페 등 지역 태그</div></div>
+          <div class="card-b"><div class="card-title">하이라이트·메뉴 확인</div><div class="card-sub">계정 내 정보 탐색</div></div>
+          <div class="card-b"><div class="card-title">DM 문의</div><div class="card-sub">예약·가격·이벤트 직접 질문</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">유튜브·틱톡 유입 패턴</div>
+        <div class="card-grid">
+          <div class="card-b"><div class="card-title">영상 5~10분 시청</div><div class="card-sub">이미 높은 신뢰도로 진입</div><div class="card-tags"><span class="tag">고신뢰 전환</span></div></div>
+          <div class="card-b"><div class="card-title">댓글에서 추가 정보 탐색</div><div class="card-sub">가격·주차·웨이팅 확인</div></div>
+          <div class="card-b"><div class="card-title">영상 설명란 링크 클릭</div><div class="card-sub">지도·예약 링크 이동</div></div>
+          <div class="card-b"><div class="card-title">숏폼 → 계정 방문</div><div class="card-sub">릴스·쇼츠 → 전체 피드</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">구글 맵·카카오맵 유입 패턴</div>
+        <div class="card-grid">
+          <div class="card-b"><div class="card-title">현재 위치 기반 탐색</div><div class="card-sub">"내 주변 카페" 실시간 검색</div><div class="card-tags"><span class="tag">즉시성</span></div></div>
+          <div class="card-b"><div class="card-title">리뷰·평점 확인</div><div class="card-sub">구글 리뷰 신뢰도 높음</div></div>
+          <div class="card-b"><div class="card-title">경로 안내 즉시 실행</div><div class="card-sub">탐색→방문 전환 빠름</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">배달앱(배민·쿠팡이츠) 유입 패턴</div>
+        <div class="card-grid">
+          <div class="card-b"><div class="card-title">카테고리 탐색</div><div class="card-sub">한식·중식·카페 등 분류</div></div>
+          <div class="card-b"><div class="card-title">최소주문·배달비 확인</div><div class="card-sub">가격 민감도 높음</div><div class="card-tags"><span class="tag">가격 중심</span></div></div>
+          <div class="card-b"><div class="card-title">예상 배달시간 확인</div><div class="card-sub">30분 초과 시 이탈</div></div>
+          <div class="card-b"><div class="card-title">리뷰·사진 확인</div><div class="card-sub">배달앱 자체 리뷰</div></div>
+          <div class="card-b"><div class="card-title">쿠폰·할인 여부 확인</div><div class="card-sub">첫주문 할인 중요</div><div class="card-tags"><span class="tag">프로모션</span></div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">검색 키워드 유형 분기</div>
+        <div class="card-grid">
+          <div class="card-c"><div class="card-title">지역 + 카테고리형</div><div class="card-sub">강남 파스타 맛집 → 비교 탐색 깊음</div><div class="card-tags"><span class="tag">경쟁 多</span></div></div>
+          <div class="card-c"><div class="card-title">브랜드 지명 검색</div><div class="card-sub">OO식당 검색 → 바로 방문 결정</div><div class="card-tags"><span class="tag">이미 인지됨</span></div></div>
+          <div class="card-c"><div class="card-title">상황·목적형</div><div class="card-sub">데이트 분위기 → 감성 중심 판단</div><div class="card-tags"><span class="tag">분위기 중시</span></div></div>
+          <div class="card-c"><div class="card-title">가격·혜택형</div><div class="card-sub">가성비 점심 → 가격 우선 필터</div><div class="card-tags"><span class="tag">할인 반응↑</span></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="flow-arrow">↓</div>
+
+  <!-- ── STAGE 3: 결정 ── -->
+  <div class="stage" id="s3">
+    <div class="stage-header" onclick="toggle('s3')">
+      <span class="stage-num">Step 03</span>
+      <span class="stage-title">결정 — 무엇이 방문을 결정짓는가</span>
+      <span class="stage-count">이탈 원인 8가지 + 전환 루트 5가지</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+
+      <div class="channel-section">
+        <div class="section-label">이탈 원인 (원인별 대응이 다름)</div>
+        <div class="card-grid">
+          <div class="card-warn"><div class="card-title">부정 리뷰·낮은 별점</div><div class="card-sub">리뷰 관리·사장님 댓글 대응 필요</div><div class="card-tags"><span class="tag warn">운영 대응</span></div></div>
+          <div class="card-warn"><div class="card-title">주차 불가</div><div class="card-sub">주차 안내 콘텐츠·발렛 안내 필요</div></div>
+          <div class="card-warn"><div class="card-title">예약 불가·방법 불명확</div><div class="card-sub">예약 채널 명시 필수</div></div>
+          <div class="card-warn"><div class="card-title">가격 정보 없음</div><div class="card-sub">가격 미공개 = 불신·이탈</div></div>
+          <div class="card-warn"><div class="card-title">리뷰 수 너무 적음</div><div class="card-sub">리뷰 이벤트로 초기 볼륨 확보</div></div>
+          <div class="card-warn"><div class="card-title">경쟁 매장 발견</div><div class="card-sub">탐색 중 더 매력적 옵션 발견</div></div>
+          <div class="card-warn"><div class="card-title">웨이팅 정보 부재</div><div class="card-sub">평균 웨이팅 안내 콘텐츠 필요</div></div>
+          <div class="card-warn"><div class="card-title">동행자 반대</div><div class="card-sub">다양한 메뉴 구성으로 설득력↑</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">전환 루트 (방문·주문 결정)</div>
+        <div class="card-grid">
+          <div class="card-pos"><div class="card-title">전화 예약</div><div class="card-sub">40~60대 선호 / 즉각 확정</div><div class="card-tags"><span class="tag pos">노쇼율 보통</span></div></div>
+          <div class="card-pos"><div class="card-title">네이버 예약</div><div class="card-sub">30대 선호 / 자동 알림 발송</div><div class="card-tags"><span class="tag pos">노쇼율 낮음</span></div></div>
+          <div class="card-pos"><div class="card-title">캐치테이블·테이블링</div><div class="card-sub">파인다이닝·인기 식당</div><div class="card-tags"><span class="tag pos">노쇼율 최저</span></div></div>
+          <div class="card-pos"><div class="card-title">인스타 DM 예약</div><div class="card-sub">SNS 팔로워 충성 고객</div></div>
+          <div class="card-pos"><div class="card-title">즉흥 방문</div><div class="card-sub">탐색→바로 방문 / 유입 빠름</div><div class="card-tags"><span class="tag pos">당일 결정</span></div></div>
+          <div class="card-pos"><div class="card-title">배달 주문</div><div class="card-sub">배민·쿠팡이츠 앱 내 결제</div></div>
+          <div class="card-pos"><div class="card-title">포장 주문</div><div class="card-sub">전화·앱으로 픽업 예약</div></div>
+        </div>
+      </div>
+
+      <div class="channel-section">
+        <div class="section-label">동행자 유형별 결정 패턴</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">1인 방문</div><div class="card-sub">바 좌석·혼밥 가능 여부 확인</div><div class="card-tags"><span class="tag">혼밥 표기 중요</span></div></div>
+          <div class="card-a"><div class="card-title">커플·데이트</div><div class="card-sub">분위기·인테리어 최우선</div><div class="card-tags"><span class="tag">감성 SNS 필수</span></div></div>
+          <div class="card-a"><div class="card-title">가족(영유아)</div><div class="card-sub">아이 의자·키즈메뉴 확인</div><div class="card-tags"><span class="tag">편의시설</span></div></div>
+          <div class="card-a"><div class="card-title">친구 모임</div><div class="card-sub">다양한 메뉴·가격대 확인</div></div>
+          <div class="card-a"><div class="card-title">회식·단체</div><div class="card-sub">단체석·예약 필수·세트메뉴</div><div class="card-tags"><span class="tag">전화 예약</span></div></div>
+          <div class="card-a"><div class="card-title">비즈니스 미팅</div><div class="card-sub">조용한 환경·콘센트·와이파이</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="flow-arrow">↓</div>
+
+  <!-- ── STAGE 4: 방문 경험 ── -->
+  <div class="stage" id="s4">
+    <div class="stage-header" onclick="toggle('s4')">
+      <span class="stage-num">Step 04</span>
+      <span class="stage-title">방문 경험 — 만족을 만드는 모든 접점</span>
+      <span class="stage-count">도착→퇴장 전 과정</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+      <div class="channel-section">
+        <div class="section-label">도착·입장 단계</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">위치 탐색·내비</div><div class="card-sub">지도 정보 정확성 = 첫인상</div></div>
+          <div class="card-a"><div class="card-title">주차·발렛</div><div class="card-sub">주차 실패 → 감정 상태 하락</div></div>
+          <div class="card-a"><div class="card-title">외관·간판 첫인상</div><div class="card-sub">SNS 사진과 일치 여부</div></div>
+          <div class="card-a"><div class="card-title">웨이팅·입장 대기</div><div class="card-sub">대기 시간 안내 여부가 핵심</div><div class="card-tags"><span class="tag">30분↑ 이탈 급증</span></div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">착석·주문 단계</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">자리 선택·안내</div><div class="card-sub">원하는 좌석 여부</div></div>
+          <div class="card-a"><div class="card-title">메뉴판 경험</div><div class="card-sub">QR·종이·태블릿</div></div>
+          <div class="card-a"><div class="card-title">직원 응대</div><div class="card-sub">친절도·응답 속도</div><div class="card-tags"><span class="tag">불만 1위 원인</span></div></div>
+          <div class="card-a"><div class="card-title">키오스크 주문</div><div class="card-sub">UI 난이도·오류 여부</div></div>
+          <div class="card-a"><div class="card-title">주문 후 대기</div><div class="card-sub">음식 나오는 시간</div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">음식·공간 경험 단계</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">음식 비주얼</div><div class="card-sub">SNS 사진 촬영 충동</div><div class="card-tags"><span class="tag">UGC 생성 핵심</span></div></div>
+          <div class="card-a"><div class="card-title">맛·양·퀄리티</div><div class="card-sub">기대치 대비 만족도</div></div>
+          <div class="card-a"><div class="card-title">공간 분위기·인테리어</div><div class="card-sub">조명·음악·온도·청결</div></div>
+          <div class="card-a"><div class="card-title">화장실 청결도</div><div class="card-sub">리뷰에 자주 등장</div></div>
+          <div class="card-a"><div class="card-title">추가 주문</div><div class="card-sub">디저트·음료 추가 여부</div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">결제·퇴장 단계</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">결제 방식</div><div class="card-sub">카드·간편결제·현금</div></div>
+          <div class="card-a"><div class="card-title">스탬프·포인트 적립</div><div class="card-sub">멤버십 가입 유도</div><div class="card-tags"><span class="tag">재방문 설계</span></div></div>
+          <div class="card-a"><div class="card-title">쿠폰·다음 방문 유도</div><div class="card-sub">영수증 쿠폰·QR 리뷰 이벤트</div></div>
+          <div class="card-a"><div class="card-title">배웅·인사</div><div class="card-sub">마지막 인상 = 기억 앵커</div><div class="card-tags"><span class="tag">재방문 결정</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow">↓</div>
+
+  <!-- ── STAGE 5: 사후 ── -->
+  <div class="stage" id="s5">
+    <div class="stage-header" onclick="toggle('s5')">
+      <span class="stage-num">Step 05</span>
+      <span class="stage-title">사후 행동 — 리뷰·공유·이탈의 갈림길</span>
+      <span class="stage-count">만족 6루트 / 이탈 4루트</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+      <div class="channel-section">
+        <div class="section-label">만족 시 행동 (긍정 루프)</div>
+        <div class="card-grid">
+          <div class="card-pos"><div class="card-title">네이버 플레이스 리뷰</div><div class="card-sub">별점 4~5점 + 사진 첨부</div><div class="card-tags"><span class="tag pos">플레이스 순위↑</span></div></div>
+          <div class="card-pos"><div class="card-title">구글 맵 리뷰</div><div class="card-sub">영어권·관광객 노출</div></div>
+          <div class="card-pos"><div class="card-title">인스타 피드 게시</div><div class="card-sub">위치 태그 + 해시태그</div><div class="card-tags"><span class="tag pos">UGC 생성</span></div></div>
+          <div class="card-pos"><div class="card-title">인스타 스토리 공유</div><div class="card-sub">24시간 노출 / 팔로워 인지</div></div>
+          <div class="card-pos"><div class="card-title">틱톡·릴스 영상 제작</div><div class="card-sub">바이럴 가능성 최고</div><div class="card-tags"><span class="tag pos">대형 인지 효과</span></div></div>
+          <div class="card-pos"><div class="card-title">지인 카톡 추천</div><div class="card-sub">링크·사진 공유</div><div class="card-tags"><span class="tag pos">전환율 최상</span></div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">리뷰 작성 인센티브 요인</div>
+        <div class="card-grid">
+          <div class="card-a"><div class="card-title">리뷰 이벤트 (할인·무료)</div><div class="card-sub">가장 강력한 리뷰 생성 장치</div></div>
+          <div class="card-a"><div class="card-title">영수증 QR 리뷰 유도</div><div class="card-sub">결제 직후 즉시 작성 유도</div></div>
+          <div class="card-a"><div class="card-title">사장님 댓글·감사 인사</div><div class="card-sub">리뷰어 충성도↑</div></div>
+          <div class="card-a"><div class="card-title">포토존 설계</div><div class="card-sub">자연스러운 사진 촬영 유도</div><div class="card-tags"><span class="tag">공간 마케팅</span></div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">불만족 시 행동 (부정 루프)</div>
+        <div class="card-grid">
+          <div class="card-warn"><div class="card-title">네이버·구글 부정 리뷰</div><div class="card-sub">별점 1~2점 / 장문 불만</div><div class="card-tags"><span class="tag warn">사장님 답글 필수</span></div></div>
+          <div class="card-warn"><div class="card-title">SNS 불만 게시</div><div class="card-sub">공개 게시물 / 확산 위험</div></div>
+          <div class="card-warn"><div class="card-title">주변인에게 비추천</div><div class="card-sub">조용한 이탈 / 추적 불가</div><div class="card-tags"><span class="tag warn">파악 어려움</span></div></div>
+          <div class="card-warn"><div class="card-title">배달앱 낮은 별점</div><div class="card-sub">알고리즘 노출 하락</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow">↓</div>
+
+  <!-- ── STAGE 6: 재방문·단골화 ── -->
+  <div class="stage" id="s6">
+    <div class="stage-header" onclick="toggle('s6')">
+      <span class="stage-num">Step 06</span>
+      <span class="stage-title">재방문·단골화 — 어떻게 단골이 되는가</span>
+      <span class="stage-count">재유입 트리거 7가지</span>
+      <span class="stage-chevron">▼</span>
+    </div>
+    <div class="stage-body">
+      <div class="channel-section">
+        <div class="section-label">재방문 트리거 채널</div>
+        <div class="card-grid">
+          <div class="card-c"><div class="card-title">생일·기념일 쿠폰 문자</div><div class="card-sub">CRM 기반 개인화 발송</div><div class="card-tags"><span class="tag">전환율 최상</span></div></div>
+          <div class="card-c"><div class="card-title">신메뉴 출시 SNS 알림</div><div class="card-sub">팔로워 대상 스토리·피드</div></div>
+          <div class="card-c"><div class="card-title">카카오 채널 메시지</div><div class="card-sub">할인·이벤트 정기 발송</div></div>
+          <div class="card-c"><div class="card-title">스탬프 10개 달성 알림</div><div class="card-sub">쿠폰 적립 완료 → 방문 동기</div><div class="card-tags"><span class="tag">습관 형성</span></div></div>
+          <div class="card-c"><div class="card-title">지인 태그·공유 재노출</div><div class="card-sub">SNS에서 해당 가게 재발견</div></div>
+          <div class="card-c"><div class="card-title">배달앱 재주문 알림</div><div class="card-sub">이전 주문 가게 할인 알림</div></div>
+          <div class="card-c"><div class="card-title">시즌·이벤트 메뉴</div><div class="card-sub">한정 메뉴 → 희소성 동기</div></div>
+        </div>
+      </div>
+      <div class="channel-section">
+        <div class="section-label">단골화 단계</div>
+        <div class="card-grid">
+          <div class="card-pos"><div class="card-title">2~3회 방문</div><div class="card-sub">긍정 경험 누적</div></div>
+          <div class="card-pos"><div class="card-title">멤버십·앱 가입</div><div class="card-sub">데이터 연결 → CRM 가능</div><div class="card-tags"><span class="tag pos">핵심 자산</span></div></div>
+          <div class="card-pos"><div class="card-title">정기 방문 루틴화</div><div class="card-sub">매주·매월 습관 형성</div></div>
+          <div class="card-pos"><div class="card-title">브랜드 팬화</div><div class="card-sub">자발적 홍보·추천</div><div class="card-tags"><span class="tag pos">UGC 무한 생성</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA FOOTER -->
+  <div class="cta-section">
+    <div class="cta-text">
+      <strong>선순환 루프</strong><br>
+      단골 고객의 UGC(리뷰·SNS 공유·지인 추천)는 새로운 인지 단계를 만들어 신규 고객을 유입시킵니다.<br>
+      인지 → 탐색 → 결정 → 방문 → 공유 → 재인지의 루프가 핵심 성장 엔진입니다.
+    </div>
+    <div class="cta-loop">UGC → 신규 인지 → 재순환 ↻</div>
+  </div>
+
+</div>
+
+<script>
+function toggle(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+function toggleAll(open) {
+  document.querySelectorAll('.stage').forEach(el => {
+    if (open) el.classList.add('open');
+    else el.classList.remove('open');
+  });
+}
+// 기본으로 step1,2,3 오픈
+['s1','s2','s3'].forEach(id => document.getElementById(id).classList.add('open'));
+</script>
+</body>
+</html>
